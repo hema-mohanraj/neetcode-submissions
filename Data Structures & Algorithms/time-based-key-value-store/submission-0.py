@@ -3,24 +3,31 @@ from collections import defaultdict
 class TimeMap:
 
     def __init__(self):
-        # Maps key -> list of (timestamp, value) pairs
-        self.store = defaultdict(list)
+        self.store = {}        
 
     def set(self, key: str, value: str, timestamp: int) -> None:
-        self.store[key].append((timestamp, value))
+        if not key in self.store:
+            self.store[key] = []
+        self.store[key].append([value, timestamp])
 
     def get(self, key: str, timestamp: int) -> str:
-        values = self.store[key]
+        values_list = self.store.get(key, [])
         res = ""
-        l, r = 0, len(values) - 1
 
-        # Binary search for the rightmost timestamp <= target timestamp
+        if values_list == []:
+            return res
+        
+        #binary search begins
+        l, r = 0, len(values_list) - 1
         while l <= r:
             m = l + (r - l) // 2
-            if values[m][0] <= timestamp:
-                res = values[m][1]  # Valid candidate; record and search right for a closer one
+            if values_list[m][1] == timestamp:
+                res = values_list[m][0]
+                return res
+            elif values_list[m][1] < timestamp:
+                res = values_list[m][0]
                 l = m + 1
             else:
                 r = m - 1
-
         return res
+        
